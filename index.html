@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>My Browser</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #202124;
+    color: white;
+}
+
+/* Top bar */
+.toolbar {
+    display: flex;
+    align-items: center;
+    background: #303134;
+    padding: 10px;
+    gap: 10px;
+}
+
+button {
+    padding: 8px 12px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    background: #8ab4f8;
+}
+
+input {
+    flex: 1;
+    padding: 10px;
+    border-radius: 20px;
+    border: none;
+    outline: none;
+}
+
+/* Home screen */
+.home {
+    text-align: center;
+    margin-top: 100px;
+}
+
+iframe {
+    width: 100%;
+    height: calc(100vh - 60px);
+    border: none;
+    display: none;
+}
+</style>
+</head>
+
+<body>
+
+<!-- Toolbar -->
+<div class="toolbar">
+    <button onclick="goBack()">⬅</button>
+    <button onclick="goForward()">➡</button>
+    <button onclick="refreshPage()">⟳</button>
+    <button onclick="goHome()">🏠</button>
+
+    <input type="text" id="searchBox" placeholder="Search or type URL...">
+    <button onclick="handleSearch()">Search</button>
+</div>
+
+<!-- Home -->
+<div class="home" id="home">
+    <h1>My Browser</h1>
+    <p>Search anything 🔎</p>
+</div>
+
+<!-- Viewer -->
+<iframe id="frame"></iframe>
+
+<script>
+let historyStack = [];
+let currentIndex = -1;
+
+const frame = document.getElementById("frame");
+const home = document.getElementById("home");
+const searchBox = document.getElementById("searchBox");
+
+function loadPage(url) {
+    // Try iframe first
+    frame.style.display = "block";
+    home.style.display = "none";
+
+    frame.src = url;
+
+    // Save history
+    historyStack = historyStack.slice(0, currentIndex + 1);
+    historyStack.push(url);
+    currentIndex++;
+}
+
+function handleSearch() {
+    let query = searchBox.value.trim().toLowerCase();
+
+    if (!query) return;
+
+    // Known sites (games & platforms)
+    if (query === "roblox") {
+        window.location.href = "https://www.roblox.com";
+        return;
+    }
+
+    if (query === "youtube") {
+        window.location.href = "https://www.youtube.com";
+        return;
+    }
+
+    if (query === "miniplay") {
+        loadPage("https://www.miniplay.com");
+        return;
+    }
+
+    if (query === "cool math games") {
+        loadPage("https://www.coolmathgames.com");
+        return;
+    }
+
+    // If it's a URL
+    if (query.includes(".")) {
+        loadPage("https://" + query);
+        return;
+    }
+
+    // Search anything
+    loadPage("https://duckduckgo.com/?q=" + encodeURIComponent(query));
+}
+
+searchBox.addEventListener("keypress", function(e) {
+    if (e.key === "Enter") handleSearch();
+});
+
+function goBack() {
+    if (currentIndex > 0) {
+        currentIndex--;
+        frame.src = historyStack[currentIndex];
+    }
+}
+
+function goForward() {
+    if (currentIndex < historyStack.length - 1) {
+        currentIndex++;
+        frame.src = historyStack[currentIndex];
+    }
+}
+
+function refreshPage() {
+    frame.src = frame.src;
+}
+
+function goHome() {
+    frame.style.display = "none";
+    home.style.display = "block";
+    searchBox.value = "";
+}
+</script>
+
+</body>
+</html>
